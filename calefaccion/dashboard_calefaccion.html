@@ -12,85 +12,114 @@
     <div id="grafica" style="width: 900px; height: 700px; margin: auto;"></div>
     
     <script>
-        echarts.init(document.getElementById('grafica')).setOption({
-            title: [
-                { 
-                    text: 'Temperatura media diaria', 
-                    left: 'center', 
-                    top: '3%' 
+        function mostrarError(mensaje) {
+            var contenedor = document.getElementById('grafica');
+            contenedor.textContent = mensaje;
+            contenedor.style.textAlign = 'center';
+            contenedor.style.color = '#b00020';
+        }
+
+        function dibujarGrafica() {
+            if (typeof echarts === 'undefined') {
+                mostrarError('No se ha podido cargar la librería ECharts. Comprueba la conexión a internet.');
+                return;
+            }
+            if (typeof dias === 'undefined' || typeof temperaturas === 'undefined' || typeof consumos === 'undefined') {
+                mostrarError('No se han podido cargar los datos. Ejecuta ObtenerDatosCalefaccion y GenerarDatosCalefaccion.');
+                return;
+            }
+            if (dias.length === 0 || dias.length !== temperaturas.length || dias.length !== consumos.length) {
+                mostrarError('Los datos están vacíos o incompletos. Vuelve a generarlos.');
+                return;
+            }
+
+            echarts.init(document.getElementById('grafica')).setOption({
+                title: [
+                    { 
+                        text: 'Temperatura media diaria', 
+                        left: 'center', 
+                        top: '3%' 
+                    },
+                    { 
+                        text: 'Consumo de calefacción', 
+                        left: 'center', 
+                        top: '53%' 
+                    }
+                ],
+                tooltip: { 
+                    trigger: 'axis' 
                 },
-                { 
-                    text: 'Consumo de calefacción', 
-                    left: 'center', 
-                    top: '53%' 
-                }
-            ],
-            tooltip: { 
-                trigger: 'axis' 
-            },
-            grid: [
-                { 
-                    left: 70, 
-                    right: 40, 
-                    top: '10%', 
-                    height: '30%' 
-                },
-                { 
-                    left: 70, 
-                    right: 40, 
-                    top: '62%', 
-                    height: '28%' 
-                }
-            ],
-            xAxis: [
-                { 
-                    type: 'category', 
-                    data: dias, 
-                    gridIndex: 0, 
-                    name: 'Día', 
-                    nameLocation: 'middle', 
-                    nameGap: 30 
-                },
-                { 
-                    type: 'category', 
-                    data: dias, 
-                    gridIndex: 1, 
-                    name: 'Día', 
-                    nameLocation: 'middle', 
-                    nameGap: 30 
-                }
-            ],
-            yAxis: [
-                { 
-                    type: 'value', 
-                    gridIndex: 0, 
-                    name: 'Temperatura (°C)', 
-                    nameLocation: 'middle', 
-                    nameGap: 45 
-                },
-                { 
-                    type: 'value', 
-                    gridIndex: 1, 
-                    name: 'Consumo (kWh)', 
-                    nameLocation: 'middle', 
-                    nameGap: 45 
-                }
-            ],
-            series: [
-                { 
-                    type: 'line', 
-                    data: temperaturas, 
-                    xAxisIndex: 0, 
-                    yAxisIndex: 0 
-                },
-                { 
-                    type: 'bar', 
-                    data: consumos, 
-                    xAxisIndex: 1, 
-                    yAxisIndex: 1 
-                }
-            ]
-        });
+                grid: [
+                    { 
+                        left: 70, 
+                        right: 40, 
+                        top: '10%', 
+                        height: '30%' 
+                    },
+                    { 
+                        left: 70, 
+                        right: 40, 
+                        top: '62%', 
+                        height: '28%' 
+                    }
+                ],
+                xAxis: [
+                    { 
+                        type: 'category', 
+                        data: dias, 
+                        gridIndex: 0, 
+                        name: 'Día', 
+                        nameLocation: 'middle', 
+                        nameGap: 30 
+                    },
+                    { 
+                        type: 'category', 
+                        data: dias, 
+                        gridIndex: 1, 
+                        name: 'Día', 
+                        nameLocation: 'middle', 
+                        nameGap: 30 
+                    }
+                ],
+                yAxis: [
+                    { 
+                        type: 'value', 
+                        gridIndex: 0, 
+                        name: 'Temperatura (°C)', 
+                        nameLocation: 'middle', 
+                        nameGap: 45 
+                    },
+                    { 
+                        type: 'value', 
+                        gridIndex: 1, 
+                        name: 'Consumo (kWh)', 
+                        nameLocation: 'middle', 
+                        nameGap: 45 
+                    }
+                ],
+                series: [
+                    { 
+                        type: 'line', 
+                        data: temperaturas, 
+                        xAxisIndex: 0, 
+                        yAxisIndex: 0 
+                    },
+                    { 
+                        type: 'bar', 
+                        data: consumos, 
+                        xAxisIndex: 1, 
+                        yAxisIndex: 1 
+                    }
+                ]
+            });
+        }
+
+        try {
+            dibujarGrafica();
+        } catch (e) {
+            console.error(e);
+            mostrarError('Error al dibujar la gráfica: ' + e.message);
+        }
     </script>
 </body>
 </html>
